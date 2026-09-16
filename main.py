@@ -995,6 +995,10 @@ while game_running:
             to_column
         )
 
+
+    elif castling_move:
+
+        perform_castling(board, from_row, from_column, to_row, to_column)
     else:
 
         move_piece(
@@ -1028,6 +1032,34 @@ while game_running:
 
 
     promote_pawn(board, to_row, to_column)
+
+    if moving_piece == "♔":
+        white_king_moved = True
+
+    elif moving_piece == "♚":
+        black_king_moved = True
+
+
+    # Update rook moved status
+
+    if moving_piece == "♖":
+
+        if from_row == 7 and from_column == 0:
+            white_queenside_rook_moved = True
+
+        elif from_row == 7 and from_column == 7:
+            white_kingside_rook_moved = True
+
+
+    elif moving_piece == "♜":
+
+        if from_row == 0 and from_column == 0:
+            black_queenside_rook_moved = True
+
+        elif from_row == 0 and from_column == 7:
+            black_kingside_rook_moved = True
+
+
 
     if en_passant_move:
         print(f"{moving_piece} captured {en_passant_captured_piece} en passant on {to_square}.")
