@@ -703,8 +703,10 @@ def has_legal_move(board, color, last_move):
 
     if color == "white":
         own_pieces = white_pieces
+        king_moved = white_king_moved
     else:
         own_pieces = black_pieces
+        king_moved = black_king_moved
 
 
     for row in range(8):
@@ -721,13 +723,27 @@ def has_legal_move(board, color, last_move):
 
                 for to_column in range(8):
 
+                    if color == "white":
+                        if to_column > column:
+                            rook_moved = white_kingside_rook_moved
+
+                        else:
+                            rook_moved = white_queenside_rook_moved
+
+                    else:
+                        if to_column > column:
+                            rook_moved = black_kingside_rook_moved
+                            
+                        else:
+                            rook_moved = black_queenside_rook_moved
+
                     valid_move = is_valid_move(
                         board,
                         piece,
                         row,
                         column,
                         to_row,
-                        to_column,color, last_move, False, False
+                        to_column,color, last_move, king_moved, rook_moved
                     )
 
                     if not valid_move:
@@ -737,14 +753,42 @@ def has_legal_move(board, color, last_move):
                     moving_piece = board[row][column]
                     captured_piece = board[to_row][to_column]
 
+                    
+                    castling_move = ((piece == "♔" or piece == "♚") and abs(to_column - from_column) == 2)
 
-                    move_piece(
-                        board,
-                        row,
-                        column,
-                        to_row,
-                        to_column
-                    )
+                    if castling_move:
+
+                        if to_column > column:
+                            rook_from_column = 7
+                            rook_to_column = 5
+
+                        else:
+                            rook_from_column = 0
+                            rook_to_column = 3
+
+                        rook_piece = board[row][rook_from_column]
+
+                        perform_castling(
+                            board,
+                            row,
+                            column,
+                            to_row,
+                            to_column
+                        )
+
+                    else:
+
+                        rook_from_column = None
+                        rook_to_column = None
+                        rook_piece = None
+
+                        move_piece(
+                            board,
+                            row,
+                            column,
+                            to_row,
+                            to_column
+                        )
 
 
                     if not is_in_check(board, color):
@@ -752,12 +796,22 @@ def has_legal_move(board, color, last_move):
                         board[row][column] = moving_piece
                         board[to_row][to_column] = captured_piece
 
+
+                        if castling_move:
+                            board[row][rook_from_column] = rook_piece
+                            board[row][rook_to_column] = "·"
+
+                        
                         return True
 
                     else:
 
                         board[row][column] = moving_piece
                         board[to_row][to_column] = captured_piece
+
+                        if castling_move:
+                            board[row][rook_from_column] = rook_piece
+                            board[row][rook_to_column] = "·"
 
 
     return False
@@ -1050,14 +1104,47 @@ while game_running:
         elif from_row == 7 and from_column == 7:
             white_kingside_rook_moved = True
 
-
     elif moving_piece == "♜":
-
         if from_row == 0 and from_column == 0:
             black_queenside_rook_moved = True
 
         elif from_row == 0 and from_column == 7:
             black_kingside_rook_moved = True
+
+        # Update rook status if a rook was captured
+
+    if captured_piece == "♖":
+        if to_row == 7 and to_column == 0:
+            white_queenside_rook_moved = True
+
+        elif to_row == 7 and to_column == 7:
+            white_kingside_rook_moved = True
+
+    elif captured_piece == "♜":
+        if to_row == 0 and to_column == 0:
+            black_queenside_rook_moved = True
+
+        elif to_row == 0 and to_column == 7:
+            black_kingside_rook_moved = True
+
+
+        # Update rook status after castling
+
+    if castling_move:
+
+        if moving_piece == "♔":
+
+            if to_column > from_column:
+                white_kingside_rook_moved = True
+            else:
+                white_queenside_rook_moved = True
+
+        elif moving_piece == "♚":
+
+            if to_column > from_column:
+                black_kingside_rook_moved = True
+            else:
+                black_queenside_rook_moved = True
 
 
 
