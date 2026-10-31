@@ -862,308 +862,309 @@ def perform_castling(
 
 
 
-while game_running:
+if __name__ == "__main__":
+    while game_running:
 
-    print()
+        print()
 
-    print_board()
+        print_board()
 
-    print()
+        print()
 
-    print(f"Current turn: {turn}")
+        print(f"Current turn: {turn}")
 
-    print()
+        print()
 
-    from_square = input("Move from: ")
+        from_square = input("Move from: ")
 
-    if from_square == "quit":
+        if from_square == "quit":
 
-        print("Game ended.")
-        break
+            print("Game ended.")
+            break
 
-    to_square = input("Move to: ")
+        to_square = input("Move to: ")
 
-    print()
+        print()
 
-    if (
-        len(from_square) != 2
-        or len(to_square) != 2
-        or from_square[0] not in files
-        or to_square[0] not in files
-        or from_square[1] not in "12345678"
-        or to_square[1] not in "12345678"
-    ):
-        print("Invalid square. Use coordinates like e2 or e4.")
-        continue
+        if (
+            len(from_square) != 2
+            or len(to_square) != 2
+            or from_square[0] not in files
+            or to_square[0] not in files
+            or from_square[1] not in "12345678"
+            or to_square[1] not in "12345678"
+        ):
+            print("Invalid square. Use coordinates like e2 or e4.")
+            continue
 
-    
-    # Translate starting square
+        
+        # Translate starting square
 
-    from_file = from_square[0]
-    from_rank = int(from_square[1])
+        from_file = from_square[0]
+        from_rank = int(from_square[1])
 
-    from_column = files[from_file]
-    from_row = 8 - from_rank
+        from_column = files[from_file]
+        from_row = 8 - from_rank
 
-    piece = board[from_row][from_column]
-
-
-    # Translate destination square
-
-    to_file = to_square[0]
-    to_rank = int(to_square[1])
-
-    to_column = files[to_file]
-    to_row = 8 - to_rank
+        piece = board[from_row][from_column]
 
 
-    # Check whether there is a piece
+        # Translate destination square
+
+        to_file = to_square[0]
+        to_rank = int(to_square[1])
+
+        to_column = files[to_file]
+        to_row = 8 - to_rank
+
 
         # Check whether there is a piece
 
-    if piece == "·":
-        print("There is no piece at that square.")
-        continue
+            # Check whether there is a piece
 
-    if turn == "white" and piece not in white_pieces:
-        print("It's white's turn.")
-        continue
+        if piece == "·":
+            print("There is no piece at that square.")
+            continue
 
-    if turn == "black" and piece not in black_pieces:
-        print("It's black's turn.")
-        continue
+        if turn == "white" and piece not in white_pieces:
+            print("It's white's turn.")
+            continue
 
-    # Check whose piece it is
-    
+        if turn == "black" and piece not in black_pieces:
+            print("It's black's turn.")
+            continue
 
-
-    # Check whose piece it is
-    if turn == "white":
-        king_moved = white_king_moved
-
-        if to_column > from_column:
-            rook_moved = white_kingside_rook_moved
-        else:
-            rook_moved = white_queenside_rook_moved
-
-    else:
-        king_moved = black_king_moved
-
-        if to_column > from_column:
-            rook_moved = black_kingside_rook_moved
-        else:
-            rook_moved = black_queenside_rook_moved
-
-
-    if board[to_row][to_column] in ("♔", "♚"):
-        print("You cannot capture a king.")
-        continue
-    
-
-    
-
-    valid_move = is_valid_move(
-        board,
-        piece,
-        from_row,
-        from_column,
-        to_row,
-        to_column,turn,last_move, king_moved, rook_moved
-    )
-
-
-    if not valid_move:
-
-        print("Invalid move for that piece.")
-        continue
-
-
-    # Save pieces
-
-    moving_piece = board[from_row][from_column]
-    captured_piece = board[to_row][to_column]
-
-    castling_move = (
-        piece == "♔" or piece == "♚"
-    ) and abs(to_column - from_column) == 2
-
-
-    en_passant_move = is_valid_en_passant(board, from_row, from_column, to_row, to_column, turn, last_move)
-
-    if en_passant_move:
-
-        captured_row = from_row
-        captured_column = to_column
-        en_passant_captured_piece = board[captured_row][captured_column]
-
-
-    else:
-        captured_row = None
-        captured_column = None
-        en_passant_captured_piece = None
-
-    if en_passant_move:
-
-        perform_en_passant(
-            board,
-            from_row,
-            from_column,
-            to_row,
-            to_column
-        )
-
-     elif castling_move:
-        perform_castling(board, from_row, from_column, to_row, to_column)
-
-    else:
-        move_piece(
-            board,
-            from_row,
-            from_column,
-            to_row,
-            to_column
-        )
-
-    if is_in_check(board, turn):
-
-        if castling_move:
-            rook_from = 7 if to_column > from_column else 0
-            rook_to = 5 if to_column > from_column else 3
-
-            board[from_row][rook_from] = board[from_row][rook_to]
-            board[from_row][rook_to] = "·"
-
-        board[from_row][from_column] = moving_piece
-        board[to_row][to_column] = captured_piece
-
-        if en_passant_move:
-            board[captured_row][captured_column] = en_passant_captured_piece
-
-        print("You cannot make that move because your king would be in check.")
-        continue
-
-    
-    last_move = {
-        "piece" : moving_piece,
-        "from_row" : from_row,
-        "to_row" : to_row,
-        "from_column" : from_column,
-        "to_column" : to_column,
-    }
+        # Check whose piece it is
         
 
 
+        # Check whose piece it is
+        if turn == "white":
+            king_moved = white_king_moved
 
-    promote_pawn(board, to_row, to_column)
+            if to_column > from_column:
+                rook_moved = white_kingside_rook_moved
+            else:
+                rook_moved = white_queenside_rook_moved
 
-    if moving_piece == "♔":
-        white_king_moved = True
+        else:
+            king_moved = black_king_moved
 
-    elif moving_piece == "♚":
-        black_king_moved = True
-
-
-    # Update rook moved status
-
-    if moving_piece == "♖":
-
-        if from_row == 7 and from_column == 0:
-            white_queenside_rook_moved = True
-
-        elif from_row == 7 and from_column == 7:
-            white_kingside_rook_moved = True
-
-    elif moving_piece == "♜":
-        if from_row == 0 and from_column == 0:
-            black_queenside_rook_moved = True
-
-        elif from_row == 0 and from_column == 7:
-            black_kingside_rook_moved = True
-
-        # Update rook status if a rook was captured
-
-    if captured_piece == "♖":
-        if to_row == 7 and to_column == 0:
-            white_queenside_rook_moved = True
-
-        elif to_row == 7 and to_column == 7:
-            white_kingside_rook_moved = True
-
-    elif captured_piece == "♜":
-        if to_row == 0 and to_column == 0:
-            black_queenside_rook_moved = True
-
-        elif to_row == 0 and to_column == 7:
-            black_kingside_rook_moved = True
+            if to_column > from_column:
+                rook_moved = black_kingside_rook_moved
+            else:
+                rook_moved = black_queenside_rook_moved
 
 
-        # Update rook status after castling
+        if board[to_row][to_column] in ("♔", "♚"):
+            print("You cannot capture a king.")
+            continue
+        
 
-    if castling_move:
+        
+
+        valid_move = is_valid_move(
+            board,
+            piece,
+            from_row,
+            from_column,
+            to_row,
+            to_column,turn,last_move, king_moved, rook_moved
+        )
+
+
+        if not valid_move:
+
+            print("Invalid move for that piece.")
+            continue
+
+
+        # Save pieces
+
+        moving_piece = board[from_row][from_column]
+        captured_piece = board[to_row][to_column]
+
+        castling_move = (
+            piece == "♔" or piece == "♚"
+        ) and abs(to_column - from_column) == 2
+
+
+        en_passant_move = is_valid_en_passant(board, from_row, from_column, to_row, to_column, turn, last_move)
+
+        if en_passant_move:
+
+            captured_row = from_row
+            captured_column = to_column
+            en_passant_captured_piece = board[captured_row][captured_column]
+
+
+        else:
+            captured_row = None
+            captured_column = None
+            en_passant_captured_piece = None
+
+        if en_passant_move:
+
+            perform_en_passant(
+                board,
+                from_row,
+                from_column,
+                to_row,
+                to_column
+            )
+
+        elif castling_move:
+            perform_castling(board, from_row, from_column, to_row, to_column)
+
+        else:
+            move_piece(
+                board,
+                from_row,
+                from_column,
+                to_row,
+                to_column
+            )
+
+        if is_in_check(board, turn):
+
+            if castling_move:
+                rook_from = 7 if to_column > from_column else 0
+                rook_to = 5 if to_column > from_column else 3
+
+                board[from_row][rook_from] = board[from_row][rook_to]
+                board[from_row][rook_to] = "·"
+
+            board[from_row][from_column] = moving_piece
+            board[to_row][to_column] = captured_piece
+
+            if en_passant_move:
+                board[captured_row][captured_column] = en_passant_captured_piece
+
+            print("You cannot make that move because your king would be in check.")
+            continue
+
+        
+        last_move = {
+            "piece" : moving_piece,
+            "from_row" : from_row,
+            "to_row" : to_row,
+            "from_column" : from_column,
+            "to_column" : to_column,
+        }
+            
+
+
+
+        promote_pawn(board, to_row, to_column)
 
         if moving_piece == "♔":
-
-            if to_column > from_column:
-                white_kingside_rook_moved = True
-            else:
-                white_queenside_rook_moved = True
+            white_king_moved = True
 
         elif moving_piece == "♚":
+            black_king_moved = True
 
-            if to_column > from_column:
-                black_kingside_rook_moved = True
-            else:
+
+        # Update rook moved status
+
+        if moving_piece == "♖":
+
+            if from_row == 7 and from_column == 0:
+                white_queenside_rook_moved = True
+
+            elif from_row == 7 and from_column == 7:
+                white_kingside_rook_moved = True
+
+        elif moving_piece == "♜":
+            if from_row == 0 and from_column == 0:
                 black_queenside_rook_moved = True
 
+            elif from_row == 0 and from_column == 7:
+                black_kingside_rook_moved = True
+
+            # Update rook status if a rook was captured
+
+        if captured_piece == "♖":
+            if to_row == 7 and to_column == 0:
+                white_queenside_rook_moved = True
+
+            elif to_row == 7 and to_column == 7:
+                white_kingside_rook_moved = True
+
+        elif captured_piece == "♜":
+            if to_row == 0 and to_column == 0:
+                black_queenside_rook_moved = True
+
+            elif to_row == 0 and to_column == 7:
+                black_kingside_rook_moved = True
 
 
-    if en_passant_move:
-        print(f"{moving_piece} captured {en_passant_captured_piece} en passant on {to_square}.")
+            # Update rook status after castling
+
+        if castling_move:
+
+            if moving_piece == "♔":
+
+                if to_column > from_column:
+                    white_kingside_rook_moved = True
+                else:
+                    white_queenside_rook_moved = True
+
+            elif moving_piece == "♚":
+
+                if to_column > from_column:
+                    black_kingside_rook_moved = True
+                else:
+                    black_queenside_rook_moved = True
 
 
 
-    elif captured_piece != "·":
-
-        print(
-            f"{moving_piece} captured "
-            f"{captured_piece} on {to_square}."
-        )
-
-    else:
-
-        print(
-            f"Moved {moving_piece} "
-            f"from {from_square} to {to_square}."
-        )
+        if en_passant_move:
+            print(f"{moving_piece} captured {en_passant_captured_piece} en passant on {to_square}.")
 
 
-    # Switch turns
 
-    if turn == "white":
-        turn = "black"
-    else:
-        turn = "white"
+        elif captured_piece != "·":
 
-
-    # Check for checkmate or check
-
-    if is_in_check(board, turn):
-
-        if not has_legal_move(board, turn, last_move):
-
-            print(f"Checkmate! {turn} has lost.")
-            game_running = False
+            print(
+                f"{moving_piece} captured "
+                f"{captured_piece} on {to_square}."
+            )
 
         else:
 
-            print(f"{turn.capitalize()} is in check!")
+            print(
+                f"Moved {moving_piece} "
+                f"from {from_square} to {to_square}."
+            )
 
 
-    # Check for stalemate
+        # Switch turns
 
-    else:
+        if turn == "white":
+            turn = "black"
+        else:
+            turn = "white"
 
-        if not has_legal_move(board, turn, last_move):
 
-            print("Stalemate!")
-            game_running = False
+        # Check for checkmate or check
+
+        if is_in_check(board, turn):
+
+            if not has_legal_move(board, turn, last_move):
+
+                print(f"Checkmate! {turn} has lost.")
+                game_running = False
+
+            else:
+
+                print(f"{turn.capitalize()} is in check!")
+
+
+        # Check for stalemate
+
+        else:
+
+            if not has_legal_move(board, turn, last_move):
+
+                print("Stalemate!")
+                game_running = False
