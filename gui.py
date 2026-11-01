@@ -31,6 +31,7 @@ selected_square = None
 buttons = []
 game_over = False
 legal_squares = set()
+move_history = []
 
 def promote_pawn_gui(row, column):
 
@@ -207,6 +208,73 @@ def calculate_legal_squares(from_row, from_column):
 
     return possible_moves
 
+def square_name(row, column):
+    return f"{chr(column + 97)}{8 - row}"
+
+
+def refresh_move_history():
+    history_text.config(state="normal")
+    history_text.delete("1.0", tk.END)
+
+    for index in range(0, len(move_history), 2):
+
+        white_move = move_history[index][1]
+
+        black_move = ""
+
+        if index + 1 < len(move_history):
+            black_move = move_history[index + 1][1]
+
+        move_number = index // 2 + 1
+
+        history_text.insert(
+            tk.END,
+            f"{move_number}. {white_move:<25} {black_move}\n"
+        )
+
+    history_text.config(state="disabled")
+    history_text.see(tk.END)
+
+
+def record_move(
+    moving_piece,
+    from_row,
+    from_column,
+    to_row,
+    to_column,
+    captured_piece="·",
+    special=None
+):
+
+    start = square_name(from_row, from_column)
+    destination = square_name(to_row, to_column)
+
+    if special == "kingside":
+        notation = "O-O"
+
+    elif special == "queenside":
+        notation = "O-O-O"
+
+    else:
+        separator = "×" if captured_piece != "·" or special == "en_passant" else "→"
+
+        notation = f"{moving_piece} {start} {separator} {destination}"
+
+        if special == "en_passant":
+            notation += " e.p."
+
+        promoted_piece = main.board[to_row][to_column]
+
+        if (
+            moving_piece in ("♙", "♟")
+            and promoted_piece not in ("♙", "♟")
+        ):
+            notation += f" = {promoted_piece}"
+
+    move_history.append((main.turn, notation))
+
+    refresh_move_history()
+
 def square_clicked(row, column):
     global selected_square, game_over, legal_squares
     if game_over:
@@ -350,6 +418,15 @@ def square_clicked(row, column):
             "to_column": to_column
         }
 
+        record_move(
+            moving_piece,
+            from_row,
+            from_column,
+            to_row,
+            to_column,
+            special="kingside" if to_column > from_column else "queenside"
+        )
+
         
 
 
@@ -413,6 +490,16 @@ def square_clicked(row, column):
             "to_column": to_column
         }
 
+        record_move(
+            moving_piece,
+            from_row,
+            from_column,
+            to_row,
+            to_column,
+            captured_pawn,
+            special="en_passant"
+        )
+
         # Switch turns
         main.turn = "black" if main.turn == "white" else "white"
 
@@ -475,6 +562,14 @@ def square_clicked(row, column):
     }
 
     promote_pawn_gui(to_row, to_column)
+    record_move(
+    moving_piece,
+    from_row,
+    from_column,
+    to_row,
+    to_column,
+    captured_piece
+)
 
     
 
@@ -538,6 +633,8 @@ def new_game():
     selected_square = None
     game_over = False
     legal_squares.clear()
+    move_history.clear()
+    refresh_move_history()
 
     turn_label.config(text="White's turn")
     status_label.config(text="New game started!")
@@ -546,7 +643,27 @@ def new_game():
 
 
 
+
 def draw_board():
+
+    # Find the king currently in check
+    checked_king_square = None
+
+    if main.is_in_check(main.board, main.turn):
+
+        king_piece = "♔" if main.turn == "white" else "♚"
+
+        for r in range(8):
+            for c in range(8):
+
+                if main.board[r][c] == king_piece:
+                    checked_king_square = (r, c)
+                    break
+
+            if checked_king_square is not None:
+                break
+
+    # Draw the board
     for row in range(8):
         for column in range(8):
 
@@ -562,14 +679,19 @@ def draw_board():
             if (row, column) in legal_squares:
                 colour = "#BACA44"
 
-            # Highlight the selected piece
+            # Highlight selected piece
             if selected_square == (row, column):
                 colour = "#F6F669"
+
+            # Highlight king in check (highest priority)
+            if checked_king_square == (row, column):
+                colour = "#E57373"
 
             buttons[row][column].config(
                 text="" if piece == "·" else piece,
                 bg=colour
             )
+
 
 
 
@@ -592,7 +714,25 @@ for row in range(8):
 
     buttons.append(button_row)
 
+# Move History panel
+history_frame = tk.LabelFrame(
+    root,
+    text="Move History",
+    font=("Arial", 12, "bold")
+)
 
+history_frame.pack(padx=15, pady=5)
+
+history_text = tk.Text(
+    history_frame,
+    height=5,
+    width=60,
+    font=("Consolas", 10),
+    state="disabled",
+    wrap="none"
+)
+
+history_text.pack(padx=5, pady=5)
 # Status message
 status_label = tk.Label(
     root,
