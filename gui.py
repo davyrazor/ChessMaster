@@ -4,7 +4,7 @@ import main
 # Window
 root = tk.Tk()
 root.title("ChessMaster")
-root.geometry("640x850")
+root.geometry("640x820")
 root.resizable(False, False)
 
 # Heading
@@ -24,9 +24,10 @@ turn_label = tk.Label(
 turn_label.pack(pady=5)
 
 # Chessboard container
-board_frame = tk.Frame(root)
-board_frame.pack(pady=15)
+board_frame = tk.Frame(root, width=460, height=460)
+board_frame.pack(pady=10)
 
+board_frame.grid_propagate(False)
 selected_square = None
 buttons = []
 game_over = False
@@ -694,7 +695,10 @@ def draw_board():
 
 
 
-
+# Give all chessboard rows and columns equal space
+for i in range(8):
+    board_frame.grid_rowconfigure(i, weight=1, uniform="board")
+    board_frame.grid_columnconfigure(i, weight=1, uniform="board")
 # Create the 64 squares
 for row in range(8):
     button_row = []
@@ -702,14 +706,14 @@ for row in range(8):
     for column in range(8):
         button = tk.Button(
             board_frame,
-            font=("DejaVu Sans", 32),
+            font=("DejaVu Sans", 25),
             width=2,
             height=1,
             relief="flat",
             command=lambda r=row, c=column: square_clicked(r, c)
         )
 
-        button.grid(row=row, column=column)
+        button.grid(row=row, column=column, sticky="nsew")
         button_row.append(button)
 
     buttons.append(button_row)
@@ -725,8 +729,8 @@ history_frame.pack(padx=15, pady=5)
 
 history_text = tk.Text(
     history_frame,
-    height=5,
-    width=60,
+    height=4,
+    width=48,
     font=("Consolas", 10),
     state="disabled",
     wrap="none"

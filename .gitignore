@@ -1,0 +1,15 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+.venv-build/
+
+# PyInstaller build files
+build/
+dist/
+
+# Operating system files
+.DS_Store
+Thumbs.db
